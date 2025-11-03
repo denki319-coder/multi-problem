@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>開発アイデア バランス分析カルテ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+  <!-- PDF出力ライブラリ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background-color: #f7f9fc;
+      color: #333;
+      margin: 0;
+      padding: 2rem;
+    }
+
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto; /* 全体を中央に配置 */
+    }
+    h2 {
+      text-align: center;
+      color: #0056b3;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .main-title {
+      background-color: #0056b3;
+      color: white;
+      padding: 1rem 1.8rem;
+      border-radius: 12px;
+      text-align: left;
+      font-size: calc(1.6rem + 8px);
+      line-height: 1.3;
+      margin: 0;
+      width: 30%; /* 横幅を調整 */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .header-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch; /* 高さを揃える */
+      margin-bottom: 1.5rem;
+    }
+    .group-info-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      padding: 1rem;
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      font-size: 20px;
+      min-width: 650px; /* 枠の最小幅を設定 */
+    }
+    .group-info-grid {
+      display: grid;
+      grid-template-columns: auto 1fr auto 1fr auto 1fr;
+      gap: 0.5rem 1rem;
+      align-items: center;
+    }
+    .group-info-grid label {
+      font-weight: 700;
+    }
+    .group-info-grid input {
+      font-size: 20px;
+      padding: 8px 12px;
+    }
+    #groupNumber {
+      width: 50px;
+    }
+    #name1, #name2, #name3, #name4 {
+      width: 100px;
+    }
+    .info-box-container {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 1.5rem;
+    }
+    textarea {
+      width: calc(100% - 16px); /* padding分を引く */
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 20px;
+    }
+    .form-container {
+      background-color: #fff;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    canvas {
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-top: 2rem;
+    }
+    input[type="text"],
+    input[type="number"] {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      font-size: 20px;
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+    }
+    input[type="text"] {
+      width: 300px;
+    }
+    #baseFeature {
+      width: 675px; /* テキストボックスの幅をさらに1.5倍にする */
+      font-size: 20px;
+      padding: 10px 14px;
+    }
+    .main-layout {
+      display: flex;
+      align-items: flex-start;
+      gap: 6rem;
+    }
+    .purpose-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.5rem;
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      margin: 0 auto 2rem auto;
+      max-width: 100%;
+      font-weight: 700;
+      border: 1px solid #ddd;
+    }
+    .form-container {
+      width: 100%;
+    }
+    .form-container fieldset {
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 1.5rem;
+      background-color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .controls-panel {
+      flex-basis: 480px; /* 左側パネルの基本幅を広げる */
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    .purpose-container legend,
+    .form-container legend {
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: #0056b3;
+      margin-bottom: 1rem; /* legendの下に余白を追加 */
+      padding: 0 0.5em;
+    }
+    .form-container .radio-group {
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      font-size: 20px;
+    }
+    .form-container .radio-group label:first-child {
+      width: 120px; /* ラベル幅をさらに広げてチェックボックスを右にずらす */
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #fff;
+    }
+    /* テーブルのレイアウトを固定し、列幅の自動調整を防ぐ */
+    .form-container table {
+      table-layout: fixed;
+      box-shadow: none;
+      border-radius: 0;
+      margin-top: 1.5rem;
+    }
+    .form-container table, .records-container table {
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      overflow: hidden; /* for border-radius */
+    }
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      background-color: #e9f5ff;
+      font-weight: 700;
+    }
+    /* 各列の幅を明示的に指定 */
+    .form-container th:nth-child(1) { width: 40%; text-align: left; }
+    .form-container th:nth-child(2) { width: 30%; text-align: center; }
+    .form-container th:nth-child(3) { width: 30%; text-align: center; }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    tfoot {
+      font-size: 20px;
+    }
+    tfoot td {
+      font-weight: 700;
+      background-color: #f8f8f8;
+      text-align: right;
+    }
+    tfoot td.align-left {
+      text-align: left;
+    }
+    tfoot .points-group {
+      padding: 0;
+      border-right: 1px solid #eee;
+    }
+    tfoot .points-group div {
+      padding: 12px 15px;
+      text-align: left;
+    }
+    tfoot .points-group div:first-child {
+      border-bottom: 1px solid #eee;
+    }
+    tfoot #scoreTotalDisplay {
+      text-align: center;
+      line-height: 1.4;
+    }
+    td input[type="number"] {
+      text-align: center;
+      width: 80px;
+      height: 40px;
+      font-size: 20px;
+    }
+    td input[type="number"]::-webkit-inner-spin-button,
+    td input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+      width: 20px;
+      height: 40px;
+    }
+    td.input-cell {
+      text-align: center;
+    }
+    .records-container {
+      margin-top: 3rem;
+    }
+    .records-container h3 {
+      color: #0056b3;
+      border-bottom: 2px solid #e9f5ff;
+      padding-bottom: 0.5rem;
+    }
+    .record-button {
+      padding: 8px 12px;
+      font-size: 20px;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .record-button:hover { opacity: 0.8; }
+    .restore-btn { background-color: #28a745; }
+    .delete-btn { background-color: #dc3545; margin-left: 5px; }
+
+    /* --- 新しいワークスペースのスタイル --- */
+    .workspace-container {
+      display: flex;
+      gap: 2rem;
+      position: relative; /* SVGオーバーレイの基準点 */
+      margin-top: 3rem;
+      align-items: flex-start;
+    }
+    .canvas-workspace {
+      flex: 0 0 48%; /* 左側の幅を固定 */
+    }
+    .canvas-workspace canvas {
+      width: 100%;
+      height: 600px; /* 高さを大きくする */
+      margin-top: 0;
+    }
+    .comments-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .comments-workspace-inner {
+      background-color: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      margin-top: 0;
+      color: #0056b3;
+    }
+    .comments-workspace table {
+      table-layout: fixed;
+    }
+    .comments-workspace th:first-child {
+      width: 3%; /* 始点列の幅をさらに縮小 */
+    }
+    .comments-workspace th:nth-child(2) {
+      width: 22%; /* カテゴリ列の幅を調整 */
+    }
+    .comments-workspace th:nth-child(3) {
+      width: 75%; /* 内容列の幅を拡大 */
+    }
+    .comments-workspace select, .comments-workspace textarea {
+      width: 100%;
+      box-sizing: border-box; /* paddingを含めて幅を100%にする */
+      font-size: 20px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    .comments-workspace textarea { resize: vertical; }
+    .arrow-start-point {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      background-color: #ccc; /* クリック位置が分かるようにグレー表示 */
+      border-radius: 50%;
+      cursor: pointer;
+      margin-right: 8px;
+      vertical-align: middle;
+      transition: background-color 0.2s;
+    }
+    .arrow-start-point.active {
+      background-color: #007bff;
+    }
+    #arrow-svg-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none; /* SVG自体はクリックできないようにする */
+    }
+    .button-container {
+      margin-top: 1.5rem;
+      display: grid; /* 縦に並べるために grid に変更 */
+      gap: 1rem; /* ボタン間の間隔 */
+    }
+    .button-container button {
+      width: 100%; /* 親要素いっぱいに広げる */
+      padding: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      background-color: #007bff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .button-container button:hover {
+      background-color: #0056b3;
+    }
+    .button-container button#resetButton {
+      background-color: #fd7e14; /* オレンジ色 */
+    }
+    .button-container button#resetButton:hover {
+      background-color: #e87311;
+    }
+    .no-shadow {
+      box-shadow: none !important;
+    }
+    /* PDFキャプチャ用の一時的なラッパー */
+    .pdf-capture-wrapper {
+        position: absolute;
+        left: -9999px; /* 画面外に配置 */
+        top: 0;
+        background-color: #f7f9fc; /* 背景色を合わせる */
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header-container">
+      <h2 class="main-title">開発アイデア<br>バランス分析カルテ</h2>
+      <div class="group-info-container">
+        <div class="group-info-grid">
+          <label for="groupNumber">班番号：</label>
+          <input type="text" id="groupNumber">
+          <label for="name1">名前1：</label>
+          <input type="text" id="name1">
+          <label for="name2">名前2：</label>
+          <input type="text" id="name2">
+          <span></span><span></span> <!-- 空のセル -->
+          <label for="name3">名前3：</label>
+          <input type="text" id="name3">
+          <label for="name4">名前4：</label>
+          <input type="text" id="name4">
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box-container">
+      <fieldset class="form-container" style="flex: 1; background-color: #fff;">
+        <legend>想定したシチュエーション</legend>
+        <textarea id="situation" style="height: 80px; resize: vertical; padding: 8px;"></textarea>
+      </fieldset>
+      <fieldset class="form-container" style="flex: 1; background-color: #fff;">
+        <legend>製品カード</legend>
+        <textarea id="productCard" style="height: 80px; resize: vertical; padding: 8px;"></textarea>
+      </fieldset>
+    </div>
+
+    <div id="pdf-export-area">
+      <fieldset class="purpose-container">
+        <legend>製品名</legend>
+        <input type="text" id="baseFeature" style="width: 100%;">
+      </fieldset>
+
+      <div class="info-box-container">
+        <fieldset class="form-container" style="flex: 1; background-color: #fff;">
+          <legend>ターゲット</legend>
+          <textarea id="target" style="height: 60px; resize: vertical; padding: 8px;"></textarea>
+        </fieldset>
+        <fieldset class="form-container" style="flex: 1; background-color: #fff;">
+          <legend>キャッチコピー</legend>
+          <textarea id="catchphrase" style="height: 60px; resize: vertical; padding: 8px;"></textarea>
+        </fieldset>
+      </div>
+
+      <div class="main-layout">
+        
+      <div class="controls-panel">
+        <fieldset class="form-container">
+          <legend>達成状況</legend>
+          <div style="margin-bottom: 1.5rem;">
+          <div class="radio-group">
+            <label>基本機能：</label>
+            <label><input type="radio" name="baseAchieve" value="達成"> 達成</label>
+            <label><input type="radio" name="baseAchieve" value="未達成"> 未達成</label>
+          </div>
+          <div class="radio-group">
+            <label>倫理観：</label>
+            <label><input type="radio" name="ethics" value="達成"> 達成</label>
+            <label><input type="radio" name="ethics" value="未達成"> 未達成</label>
+          </div>
+          </div>
+          
+          <table>
+            <thead>
+              <tr><th>項目</th><th>重み</th><th>得点</th></tr>
+            </thead>
+            <tbody id="inputTable"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2" class="points-group">
+                  <div id="weightTotalDisplay" class="align-left">重みの持ち点: 10.0</div>
+                  <div id="scorePointDisplay" class="align-left">得点の持ち点: 50.0</div>
+                </td>
+                <td id="scoreTotalDisplay">製品の達成状況<br>0.0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </fieldset>
+      </div>
+
+        <canvas id="scoreCanvas" width="900" height="580"></canvas>
+      </div>
+    </div>
+
+    <!-- === 新しいワークスペース === -->
+    <div class="workspace-container">
+      <svg id="arrow-svg-overlay"></svg>
+      <div class="canvas-workspace">
+        <canvas id="workspaceCanvas"></canvas>
+        <div class="button-container">
+          <button id="loadImageBtn">画像を読み込む</button>
+          <input type="file" id="imageLoader" accept="image/*" style="display: none;">
+          <button id="saveAndPdfButton">記録 & PDF保存</button>
+          <button id="resetButton">入力をリセット</button>
+        </div>
+      </div>
+      <div class="comments-workspace">
+        <div class="comments-workspace-inner">
+          <h3>コメント</h3>
+          <table id="commentsTable">
+            <thead>
+              <tr>
+                <th></th> <!-- 始点ヘッダーを削除 -->
+                <th>カテゴリ</th>
+                <th>内容</th>
+              </tr>
+            </thead>
+            <tbody id="commentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="records-container">
+        <h3>記録一覧</h3>
+        <table id="recordsTable">
+            <thead>
+                <tr>
+                    <th>班番号</th>
+                    <th>メンバーの名前</th>
+                    <th>記録日時</th>
+                    <th>合計得点</th>
+                    <th>製品の目的</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+        </table>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // --- 1. 設定と定数 ---
+      const CONFIG = {
+        items: ["機能性", "デザイン", "経済性", "環境負荷", "安全性"],
+        totalWeightMax: 10,
+        weightedScoreMax: 40,
+        scorePointMax: 50,
+        graph: {
+          colors: ["#ff7675", "#a29bfe", "#74b9ff", "#55efc4", "#ffeaa7"],
+          originX: 70,
+          originY: 480,
+          width: 800,
+          scaleY: 40, // 10点満点なので40
+          font: "20px sans-serif",
+        }
+      };
+
+      // --- 2. DOM要素の取得 ---
+      const elements = {
+        inputTable: document.getElementById("inputTable"),
+        weightTotalDisplay: document.getElementById("weightTotalDisplay"),
+        scoreTotalDisplay: document.getElementById("scoreTotalDisplay"),
+        scorePointDisplay: document.getElementById("scorePointDisplay"),
+        recordsBody: document.getElementById("recordsBody"),
+        groupNumber: document.getElementById("groupNumber"),
+        name1: document.getElementById("name1"),
+        name2: document.getElementById("name2"),
+        name3: document.getElementById("name3"),
+        name4: document.getElementById("name4"),
+        situation: document.getElementById("situation"),
+        productCard: document.getElementById("productCard"),
+        baseFeature: document.getElementById('baseFeature'),
+        saveButton: document.getElementById('saveAndPdfButton'),
+        canvas: document.getElementById('scoreCanvas'),
+        workspaceCanvas: document.getElementById('workspaceCanvas'),
+        commentsBody: document.getElementById('commentsBody'),
+        loadImageBtn: document.getElementById('loadImageBtn'),
+        arrowSvgOverlay: document.getElementById('arrow-svg-overlay'),
+        imageLoader: document.getElementById('imageLoader'),
+        resetButton: document.getElementById('resetButton'),
+        target: document.getElementById("target"),
+        catchphrase: document.getElementById("catchphrase"),
+        allInputs: [], // 動的に生成される入力欄を格納
+      };
+      const ctx = elements.canvas.getContext("2d");
+      const workspaceCtx = elements.workspaceCanvas.getContext("2d");
+
+      // --- ワークスペースの状態管理 ---
+      let workspaceImage = null;
+
+      // --- 矢印描画の状態管理 ---
+      let arrowState = {
+        isDrawing: false,
+        startElement: null,
+        startX: 0,
+        startY: 0,
+        arrows: [] // { startElement, endX, endY }
+      };
+
+      // --- 3. データ管理 ---
+      const getFormData = () => {
+        const data = {
+          groupNumber: elements.groupNumber.value,
+          names: [
+            elements.name1.value,
+            elements.name2.value,
+            elements.name3.value,
+            elements.name4.value,
+          ],
+          situation: elements.situation.value,
+          productCard: elements.productCard.value,
+          baseFeature: elements.baseFeature.value,
+          baseAchieve: document.querySelector('input[name="baseAchieve"]:checked')?.value,
+          ethics: document.querySelector('input[name="ethics"]:checked')?.value,
+          weights: [],
+          scores: [],
+          totalWeight: 0,
+          weightedScore: 0,
+          totalScore: 0,
+        };
+        data.target = elements.target.value;
+        data.catchphrase = elements.catchphrase.value;
+
+        for (let i = 0; i < CONFIG.items.length; i++) {
+          const w = parseFloat(document.getElementById(`weight${i}`).value) || 0; // 重みは10まで
+          const s = parseFloat(document.getElementById(`score${i}`).value) || 0;
+          data.weights.push(w);
+          data.scores.push(s);
+          data.totalWeight += w;
+          data.weightedScore += w * s;
+          data.totalScore += s;
+        }
+        return data;
+      };
+
+      const validateData = (data) => {
+        if (data.groupNumber.trim() === '') return false;
+        if (data.baseFeature.trim() === '') return false;
+        if (!data.baseAchieve) return false;
+        if (!data.ethics) return false;
+        if (data.totalWeight !== CONFIG.totalWeightMax) return false;
+        return true;
+      };
+
+      // --- 4. UI描画 ---
+      const updateUI = () => {
+        const data = getFormData();
+        const remainingWeight = CONFIG.totalWeightMax - data.totalWeight;
+        elements.weightTotalDisplay.textContent = `重みの持ち点: ${remainingWeight.toFixed(1)}/${CONFIG.totalWeightMax.toFixed(1)}`;
+        const remainingScore = CONFIG.scorePointMax - data.totalScore;        
+        elements.scoreTotalDisplay.innerHTML = `製品の達成状況<br>${data.weightedScore.toFixed(1)}`;
+        elements.scorePointDisplay.textContent = `得点の持ち点: ${remainingScore.toFixed(1)}/${CONFIG.scorePointMax.toFixed(1)}`;
+
+        if (validateData(data) && data.weights.every((w, i) => (document.getElementById(`score${i}`).value !== ''))) {
+          drawGraph(data);
+        } else {
+          ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+        }
+      };
+
+      const drawGraph = (data) => {
+        ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+        ctx.font = CONFIG.graph.font;
+
+        const { originX, originY, width, scaleY, colors } = CONFIG.graph;
+        const graphHeight = 10 * scaleY;
+        let currentX = originX;
+
+        // グラフ本体の描画
+        data.weights.forEach((w, i) => {
+          const s = data.scores[i];
+          const barWidth = width * (w / CONFIG.totalWeightMax); // 重みは10まで
+          const barHeight = s * scaleY;
+
+          ctx.fillStyle = colors[i];
+          ctx.fillRect(currentX, originY - barHeight, barWidth, barHeight);
+
+          const centerX = currentX + barWidth / 2;
+          ctx.fillStyle = '#000';
+          ctx.textAlign = "center";
+          ctx.fillText(CONFIG.items[i], centerX, originY + 30);
+          ctx.fillText(`重み: ${w}`, centerX, originY + 55);
+
+          currentX += barWidth;
+
+          // 項目間の境界線を描画 (最後の項目を除く)
+          if (i < data.weights.length - 1) {
+            ctx.save(); // 現在の描画スタイルを保存
+            ctx.strokeStyle = '#bbbbbb'; // 境界線の色を少し濃くする
+            ctx.lineWidth = 2; // 境界線を少し太くする
+            ctx.beginPath();
+            ctx.moveTo(currentX, originY); // X軸から
+            ctx.lineTo(currentX, originY - graphHeight - 10); // 少し上まで線を引く
+            ctx.stroke();
+            ctx.restore(); // 描画スタイルを元に戻す
+          }
+        });
+
+        // 軸とグリッドの描画
+        for (let i = 1; i <= 10; i++) {
+          const y = originY - i * scaleY;
+          ctx.strokeStyle = '#eee';
+          ctx.beginPath();
+          ctx.moveTo(originX, y);
+          ctx.lineTo(originX + width, y);
+          ctx.stroke();
+          ctx.fillStyle = '#000';
+          ctx.textAlign = "right";
+          ctx.fillText(i, originX - 15, y + 5);
+        }
+
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(originX + width, originY);
+        ctx.stroke();
+
+        // Y軸の矢印など
+        ctx.beginPath();
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(originX, originY - graphHeight - 30);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(originX - 5, originY - graphHeight - 25);
+        ctx.lineTo(originX, originY - graphHeight - 30);
+        ctx.lineTo(originX + 5, originY - graphHeight - 25);
+        ctx.stroke();
+
+        // 右側のY軸と矢印
+        const rightX = originX + width;
+        ctx.beginPath();
+        ctx.moveTo(rightX, originY);
+        ctx.lineTo(rightX, originY - graphHeight - 30);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(rightX - 5, originY - graphHeight - 25);
+        ctx.lineTo(rightX, originY - graphHeight - 30);
+        ctx.lineTo(rightX + 5, originY - graphHeight - 25);
+        ctx.stroke();
+      };
+
+      // --- 5. 記録機能 ---
+      const getRecords = () => JSON.parse(localStorage.getItem('graphRecords') || '[]');
+      const saveRecords = (records) => localStorage.setItem('graphRecords', JSON.stringify(records));
+
+      const saveRecord = () => {
+        const data = getFormData();
+        if (!validateData(data)) {
+          alert('班番号、メンバーの名前を含む全ての項目を入力し、重みの合計が10になっていることを確認してください。');
+          return;
+        }
+        
+        // コメントと矢印の情報を収集
+        const commentsData = [];
+        elements.commentsBody.querySelectorAll('tr').forEach(tr => {
+            commentsData.push({
+                category: tr.querySelector('select').value,
+                text: tr.querySelector('textarea').value,
+            });
+        });
+
+        const arrowsData = arrowState.arrows.map(arrow => {
+            const startRowIndex = Array.from(elements.commentsBody.children).indexOf(arrow.startElement.parentElement.parentElement);
+            return {
+                startIndex: startRowIndex,
+                endX: arrow.endX,
+                endY: arrow.endY,
+            };
+        });
+        
+        const record = {
+          id: Date.now(),
+          timestamp: new Date().toLocaleString(),
+          groupNumber: data.groupNumber,
+          names: data.names,
+          situation: data.situation,
+          productCard: data.productCard,
+          target: data.target,
+          catchphrase: data.catchphrase,
+          baseFeature: data.baseFeature,
+          baseAchieve: data.baseAchieve,
+          ethics: data.ethics,
+          weights: data.weights.map(String), // 入力値をそのまま保存
+          scores: data.scores.map(String),
+          weightedScore: data.weightedScore.toFixed(1),
+          comments: commentsData,
+          arrows: arrowsData,
+          imageDataUrl: workspaceImage ? workspaceImage.src : null, // 画像データを追加
+        };
+
+        const records = getRecords();
+        records.push(record);
+        saveRecords(records);
+        renderRecords();
+        generateAndSavePDFs();
+      };      
+
+      const generateAndSavePDFs = async () => {
+        const { jsPDF } = window.jspdf;
+
+        // --- PDF生成のための準備 ---
+        const shadowElements = document.querySelectorAll('.group-info-container, .purpose-container, .form-container, canvas, .comments-workspace');
+        shadowElements.forEach(el => el.classList.add('no-shadow'));
+
+        const appContainer = document.querySelector('.app-container');
+        
+        // 画面外に一時的なラッパーを作成 (複製した要素をここに入れる)
+        const captureWrapper = document.createElement('div');
+        captureWrapper.style.position = 'absolute';
+        captureWrapper.style.left = '-9999px';
+        captureWrapper.style.width = appContainer.clientWidth + 'px';
+        captureWrapper.style.padding = '2rem';
+        captureWrapper.style.backgroundColor = '#f7f9fc';
+        document.body.appendChild(captureWrapper);
+
+        const createPdf = (canvas, fileName) => {
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+            const canvasAspectRatio = canvas.width / canvas.height;
+            const pdfAspectRatio = pdfWidth / pdfHeight;
+            let imgWidth, imgHeight;
+
+            if (canvasAspectRatio > pdfAspectRatio) {
+                imgWidth = pdfWidth;
+                imgHeight = pdfWidth / canvasAspectRatio;
+            } else {
+                imgHeight = pdfHeight;
+                imgWidth = pdfHeight * canvasAspectRatio;
+            }
+            const x = (pdfWidth - imgWidth) / 2;
+            const y = (pdfHeight - imgHeight) / 2;
+            pdf.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
+            pdf.save(fileName);
+        };
+
+        try {
+            // --- 1. 提出用評価シート ---
+            captureWrapper.innerHTML = ''; // ラッパーをクリア
+            const h2Clone = appContainer.querySelector('h2').cloneNode(true);
+            const groupInfoClone = appContainer.querySelector('.group-info-container').cloneNode(true);
+            const pdfExportAreaClone = appContainer.querySelector('#pdf-export-area').cloneNode(true);
+            const workspaceClone1 = appContainer.querySelector('.workspace-container').cloneNode(true);
+            captureWrapper.append(h2Clone, groupInfoClone, pdfExportAreaClone, workspaceClone1);
+
+            // Canvasの内容とSVGを複製先にコピー
+            const originalCanvas = elements.workspaceCanvas;
+            const clonedCanvas1 = workspaceClone1.querySelector('#workspaceCanvas');
+            clonedCanvas1.width = originalCanvas.width;
+            clonedCanvas1.height = originalCanvas.height;
+            clonedCanvas1.getContext('2d').drawImage(originalCanvas, 0, 0);
+            // グラフCanvasの内容も複製先にコピー
+            const originalScoreCanvas = elements.canvas;
+            const clonedScoreCanvas = pdfExportAreaClone.querySelector('#scoreCanvas');
+            clonedScoreCanvas.width = originalScoreCanvas.width;
+            clonedScoreCanvas.height = originalScoreCanvas.height;
+            clonedScoreCanvas.getContext('2d').drawImage(originalScoreCanvas, 0, 0);
+            workspaceClone1.querySelector('#arrow-svg-overlay').innerHTML = elements.arrowSvgOverlay.innerHTML;
+            
+            const submissionCanvas = await html2canvas(captureWrapper, { scale: 1.5, backgroundColor: null });
+            createPdf(submissionCanvas, `提出用評価シート-${new Date().toISOString().slice(0, 10)}.pdf`);
+
+            // --- 2. アピールシート ---
+            captureWrapper.innerHTML = ''; // ラッパーをクリア
+            const groupInfoClone2 = appContainer.querySelector('.group-info-container').cloneNode(true);
+            const purposeContainerClone = appContainer.querySelector('.purpose-container').cloneNode(true);
+            const workspaceClone2 = appContainer.querySelector('.workspace-container').cloneNode(true);
+            captureWrapper.append(groupInfoClone2, purposeContainerClone, workspaceClone2);
+
+            // Canvasの内容とSVGを複製先にコピー
+            const clonedCanvas2 = workspaceClone2.querySelector('#workspaceCanvas');
+            clonedCanvas2.width = originalCanvas.width;
+            clonedCanvas2.height = originalCanvas.height;
+            clonedCanvas2.getContext('2d').drawImage(originalCanvas, 0, 0);
+            workspaceClone2.querySelector('#arrow-svg-overlay').innerHTML = elements.arrowSvgOverlay.innerHTML;
+
+            const appealCanvas = await html2canvas(captureWrapper, { scale: 1.5, backgroundColor: null });
+            createPdf(appealCanvas, `アピールシート-${new Date().toISOString().slice(0, 10)}.pdf`);
+
+        } finally {
+            // --- 3. クリーンアップ ---
+            shadowElements.forEach(el => el.classList.remove('no-shadow'));
+            document.body.removeChild(captureWrapper);
+        }
+      };
+
+      // --- 6. 入力リセット機能 ---
+      const resetInputs = (confirmReset = true) => {
+        if (confirmReset && !confirm('記録一覧以外のすべての入力をリセットします。よろしいですか？')) {
+            return;
+        }
+
+        // 基本情報をリセット
+        elements.groupNumber.value = '';
+        elements.name1.value = '';
+        elements.name2.value = '';
+        elements.name3.value = '';
+        elements.name4.value = '';
+        elements.situation.value = '';
+        elements.productCard.value = '';
+        elements.baseFeature.value = '';
+        elements.target.value = '';
+        elements.catchphrase.value = '';
+
+        document.querySelectorAll('input[name="baseAchieve"]').forEach(r => r.checked = false);
+        document.querySelectorAll('input[name="ethics"]').forEach(r => r.checked = false);
+
+        // 評価テーブルをリセット
+        CONFIG.items.forEach((_, i) => {
+            document.getElementById(`weight${i}`).value = ''; // 重みは10まで
+            document.getElementById(`score${i}`).value = '';
+        });
+
+        // ワークスペースをリセット
+        workspaceImage = null;
+        arrowState.arrows = [];
+        elements.commentsBody.innerHTML = '';
+        createInitialCommentRows();
+        redrawWorkspaceCanvas(); // キャンバスと矢印をクリア
+        updateUI(); // グラフと合計値をクリア
+      };
+
+      const restoreRecord = (id) => {
+        const record = getRecords().find(r => r.id === id);
+        if (!record) return;
+
+        resetInputs(false); // 確認なしでリセット
+
+        elements.groupNumber.value = record.groupNumber || "";
+        elements.name1.value = record.names?.[0] || "";
+        elements.name2.value = record.names?.[1] || "";
+        elements.name3.value = record.names?.[2] || "";
+        elements.name4.value = record.names?.[3] || "";
+        elements.situation.value = record.situation || "";
+        elements.productCard.value = record.productCard || "";
+        elements.target.value = record.target || "";
+        elements.catchphrase.value = record.catchphrase || "";
+        elements.baseFeature.value = record.baseFeature;
+        document.querySelector(`input[name="baseAchieve"][value="${record.baseAchieve}"]`).checked = true;
+        document.querySelector(`input[name="ethics"][value="${record.ethics}"]`).checked = true;
+
+        CONFIG.items.forEach((_, i) => {
+          document.getElementById(`weight${i}`).value = record.weights[i]; // 重みは10まで
+          document.getElementById(`score${i}`).value = record.scores[i];
+        });
+
+        // コメントと矢印を復元
+        if (record.comments && record.arrows) {
+            elements.commentsBody.innerHTML = '';
+            workspaceCtx.clearRect(0, 0, elements.workspaceCanvas.width, elements.workspaceCanvas.height);
+            arrowState.arrows = [];
+
+            record.comments.forEach((comment, index) => {
+                addCommentRow();
+                const newRow = elements.commentsBody.lastElementChild;
+                newRow.querySelector('select').value = comment.category;
+                newRow.querySelector('textarea').value = comment.text;
+            });
+
+            record.arrows.forEach(arrowData => {
+                const startRow = elements.commentsBody.children[arrowData.startIndex];
+                if (startRow) {
+                    const startElement = startRow.querySelector('.arrow-start-point');
+                    arrowState.arrows.push({ startElement, endX: arrowData.endX, endY: arrowData.endY });
+                }
+            });
+            redrawArrowsOnSvg();
+        }
+
+        // 画像を復元
+        if (record.imageDataUrl) {
+            const img = new Image();
+            img.onload = () => {
+                workspaceImage = img;
+                redrawWorkspaceCanvas();
+            };
+            img.src = record.imageDataUrl;
+        }
+
+        updateUI();
+      };
+
+      const deleteRecord = (id) => {
+        if (!confirm('この記録を削除しますか？')) return;
+        saveRecords(getRecords().filter(r => r.id !== id));
+        renderRecords();
+      };
+
+      const renderRecords = () => {
+        elements.recordsBody.innerHTML = '';
+        getRecords().forEach(record => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${record.groupNumber || ""}</td>
+            <td>${(record.names || []).join(", ")}</td>
+            <td>${record.timestamp}</td>
+            <td>${record.weightedScore} / ${CONFIG.weightedScoreMax}</td>
+            <td>${record.baseFeature}</td>
+            <td>
+              <button class="record-button restore-btn" data-id="${record.id}">復元</button>
+              <button class="record-button delete-btn" data-id="${record.id}">削除</button>
+            </td>
+          `;
+          elements.recordsBody.appendChild(tr);
+        });
+      };
+
+      // --- 7. ワークスペースキャンバス機能 ---
+      const handleImageLoad = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            workspaceImage = img; // 読み込んだ画像を保存
+            redrawWorkspaceCanvas();
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = ''; // 同じファイルを連続で選択できるようにする
+      };
+
+      // --- 8. 矢印描画機能 ---
+      const redrawArrowsOnSvg = () => {
+        const svg = elements.arrowSvgOverlay;
+        const containerRect = svg.parentElement.getBoundingClientRect();
+        svg.innerHTML = ''; // SVG内の要素をすべてクリア
+
+        arrowState.arrows.forEach(arrow => {
+          const startTd = arrow.startElement.parentElement;
+          const startRect = startTd.getBoundingClientRect();
+          const startX = startRect.left + startRect.width / 2 - containerRect.left;
+          const startY = startRect.top + startRect.height / 2 - containerRect.top;
+
+          const endX = arrow.endX;
+          const endY = arrow.endY;
+
+          const selectEl = startTd.nextElementSibling.querySelector('select');
+          const category = selectEl.value;
+          const categoryIndex = CONFIG.items.indexOf(category);
+          const color = (categoryIndex !== -1) ? CONFIG.graph.colors[categoryIndex] : '#000000';
+
+          // SVGで矢印を描画
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', startX);
+          line.setAttribute('y1', startY);
+          line.setAttribute('x2', endX);
+          line.setAttribute('y2', endY);
+          line.setAttribute('stroke', color);
+          line.setAttribute('stroke-width', '8'); // 矢印を始点の円に近い太さに
+          svg.appendChild(line);
+        });
+      };
+
+      const redrawWorkspaceCanvas = () => {
+        const canvas = elements.workspaceCanvas;
+        const ctx = workspaceCtx;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 背景画像を再描画
+        if (workspaceImage) {
+          // アスペクト比を維持して描画サイズを計算
+          const canvasRatio = canvas.width / canvas.height;
+          const imgRatio = workspaceImage.width / workspaceImage.height;
+          let drawWidth, drawHeight, x, y;
+
+          if (imgRatio > canvasRatio) { // 画像がキャンバスより横長の場合
+            drawWidth = canvas.width;
+            drawHeight = drawWidth / imgRatio;
+          } else { // 画像がキャンバスより縦長または同じ比率の場合
+            drawHeight = canvas.height;
+            drawWidth = drawHeight * imgRatio;
+          }
+          x = (canvas.width - drawWidth) / 2;
+          y = (canvas.height - drawHeight) / 2;
+
+          ctx.drawImage(workspaceImage, x, y, drawWidth, drawHeight);
+        }
+        // SVG上の矢印を再描画
+        redrawArrowsOnSvg();
+      };
+
+      const handleArrowStartClick = (e) => {
+        const target = e.target;
+        e.stopPropagation(); // イベントが親要素に伝播するのを防ぐ
+        if (!target.classList.contains('arrow-start-point')) return;
+
+        // 既存の矢印があれば削除
+        const existingArrowIndex = arrowState.arrows.findIndex(a => a.startElement === target);
+        if (existingArrowIndex > -1) {
+            arrowState.arrows.splice(existingArrowIndex, 1);
+        }
+
+        if (arrowState.isDrawing && arrowState.startElement === target) {
+          // 描画モード中に同じ始点をクリック -> キャンセル
+          arrowState.isDrawing = false;
+          arrowState.startElement.classList.remove('active');
+          arrowState.startElement = null;
+        } else {
+          // 新しい描画を開始または始点を変更
+          if (arrowState.startElement) {
+            arrowState.startElement.classList.remove('active');
+          }
+          arrowState.isDrawing = true;
+          arrowState.startElement = target;
+          arrowState.startElement.classList.add('active');
+        }
+        redrawArrowsOnSvg();
+      };
+
+      const handleArrowEndClick = (e) => {
+        if (!arrowState.isDrawing) return;
+
+        const containerRect = elements.arrowSvgOverlay.parentElement.getBoundingClientRect();
+        const endX = e.clientX - containerRect.left;
+        const endY = e.clientY - containerRect.top;
+
+        arrowState.arrows.push({ startElement: arrowState.startElement, endX, endY });
+
+        // 描画モードを終了
+        arrowState.isDrawing = false;
+        arrowState.startElement.classList.remove('active');
+        arrowState.startElement = null;
+
+        // SVG上の矢印を再描画
+        redrawArrowsOnSvg();
+      };
+
+      // --- 9. コメント欄機能 ---
+      const addCommentRow = () => {
+        const tr = document.createElement('tr');
+        const categoryOptions = [...CONFIG.items, "不明"].map(item => `<option value="${item}">${item}</option>`).join('');
+        tr.innerHTML = `
+          <td><span class="arrow-start-point"></span></td>
+          <td><select>${categoryOptions}</select></td>
+          <td><textarea rows="2"></textarea></td>
+        `;
+        elements.commentsBody.appendChild(tr);
+      };
+
+      const createInitialCommentRows = () => {
+        for (let i = 0; i < 5; i++) {
+          addCommentRow();
+        }
+      };
+
+      const handleCommentInput = (e) => {
+        // 入力されたtextareaが最後の行のもので、かつ、その行が新しく追加されたものでない場合
+        const currentRow = e.target.closest('tr');
+        if (currentRow === elements.commentsBody.lastElementChild && !currentRow.dataset.newRowAdded) {
+          addCommentRow();
+          currentRow.dataset.newRowAdded = 'true'; // 一度追加したらフラグを立てる
+        }
+      };
+
+      // --- 10. 初期化とイベントリスナー設定 ---
+      const initialize = () => {
+        // 矢印の先端(marker)の定義を削除
+
+        // テーブル行の生成
+
+        // キャンバスの解像度をCSSの表示サイズに合わせる
+        elements.workspaceCanvas.width = elements.workspaceCanvas.clientWidth;
+        elements.workspaceCanvas.height = elements.workspaceCanvas.clientHeight;
+
+        CONFIG.items.forEach((item, i) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${item}</td>
+            <td class="input-cell"><input type="number" min="0" max="10" step="0.5" id="weight${i}" value="2"></td>
+            <td class="input-cell"><input type="number" min="0" max="10" step="1" id="score${i}"></td>
+          `;
+          elements.inputTable.appendChild(tr);
+        });
+
+        // イベントリスナーの一括設定
+        elements.allInputs = Array.from(document.querySelectorAll('input[type="number"], input[type="text"], input[type="radio"]'));
+        elements.allInputs.forEach(input => input.addEventListener('input', updateUI));
+        elements.saveButton.addEventListener('click', saveRecord);
+        elements.resetButton.addEventListener('click', resetInputs);
+
+        // ワークスペースのイベントリスナー
+        elements.loadImageBtn.addEventListener('click', () => elements.imageLoader.click());
+        elements.imageLoader.addEventListener('change', handleImageLoad);
+
+        // 矢印描画のイベントリスナー
+        elements.commentsBody.addEventListener('click', handleArrowStartClick);
+        // キャンバスだけでなく、ワークスペース全体で終点をクリックできるようにする
+        elements.arrowSvgOverlay.parentElement.addEventListener('click', handleArrowEndClick);
+        elements.commentsBody.addEventListener('change', (e) => {
+            // ドロップダウンのカテゴリが変更されたら矢印を再描画して色を更新
+            if (e.target.tagName === 'SELECT') redrawArrowsOnSvg();
+        });
+
+        // コメント欄のイベント委任
+        elements.commentsBody.addEventListener('input', handleCommentInput);
+
+        // 記録テーブルのイベント委任
+        elements.recordsBody.addEventListener('click', (e) => {
+            if (e.target.classList.contains('restore-btn')) {
+                restoreRecord(Number(e.target.dataset.id));
+            }
+            if (e.target.classList.contains('delete-btn')) {
+                deleteRecord(Number(e.target.dataset.id));
+            }
+        });
+
+        createInitialCommentRows();
+        // 初期表示
+        updateUI();
+        renderRecords();
+      };
+
+      initialize();
+    });
+  </script>
+</body>
+</html>
